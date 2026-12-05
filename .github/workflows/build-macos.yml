@@ -1,4 +1,4 @@
-name: Build SpeakerLab Pro for Apple Silicon
+name: Build SpeakerLab Pro for Intel Mac
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -41,12 +41,12 @@ jobs:
             fi
           fi
 
-      - name: Verify Apple Silicon runner
+      - name: Verify Intel runner
         run: |
           sw_vers
           swift --version
           echo "Runner architecture: $(uname -m)"
-          test "$(uname -m)" = "arm64"
+          test "$(uname -m)" = "x86_64"
 
       - name: Run engine regression tests
         run: ./scripts/run-engine-tests.sh
@@ -57,13 +57,13 @@ jobs:
       - name: Package and verify DMG
         env:
           SPEAKERLAB_VERSION: 1.3
-          SPEAKERLAB_ARCH: arm64
+          SPEAKERLAB_ARCH: x86_64
         run: ./scripts/package-dmg.sh
 
       - name: Upload downloadable DMG
         uses: actions/upload-artifact@v4
         with:
-          name: SpeakerLabPro-1.3-macOS-arm64
+          name: SpeakerLabPro-1.3-macOS-x86_64
           path: SpeakerLabPro-1.3-macOS-arm64.dmg
           if-no-files-found: error
           retention-days: 30
