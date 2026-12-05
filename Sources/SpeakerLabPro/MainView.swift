@@ -39,6 +39,8 @@ struct MainView: View {
     @State private var datasheetText = ""
     @State private var savedDrivers: [Driver] = DriverCatalog.loadSaved()
     @State private var showDatasheetImporter = false
+    @State private var showGraphDigitizer = false
+    @State private var graphImage: NSImage?
 
     private var sealed: (volume: Double, fc: Double, f3: Double)? {
         SpeakerMath.sealed(driver: project.branches[0].driver, qtc: project.targetQtc)
@@ -92,6 +94,16 @@ struct MainView: View {
         .background(Color(red: 0.043, green: 0.067, blue: 0.11))
         .preferredColorScheme(.dark)
         .frame(minWidth: 1180, minHeight: 760)
+        .sheet(isPresented: $showGraphDigitizer) {
+            if let graphImage {
+                ImageGraphDigitizerView(image: graphImage) { points in
+                    responseMeasurements = points
+                    project.responseMeasurements = points.map { SavedMeasurementPoint(frequency: $0.frequency, value: $0.value, phaseDegrees: nil) }
+                    importedFileName = "Gedigitaliseerde grafiek"
+                    status = "\(points.count) punten uit grafiek overgenomen. Controleer de schaal en curve."
+                }
+            }
+        }
     }
 
     private var appHeader: some View {
@@ -652,7 +664,7 @@ struct MainView: View {
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Importeer SPL-respons…") { importMeasurement(kind: .response) }
-                Button("Importeer impedantie…") { importMeasurement(kind: .impedance) }
+                Button("Importeer impedantie…") { importMeasurement(kind: .impedance) }\n                Button("Digitaliseer grafiekafbeelding…") { importGraphImage() }
             }
             if !responseMeasurements.isEmpty || !impedanceMeasurements.isEmpty {
                 Grid(alignment: .leading) {
@@ -773,7 +785,7 @@ struct MainView: View {
         }
     }
 
-    private enum MeasurementKind { case response, impedance }
+    private func importGraphImage() {\n        let panel = NSOpenPanel()\n        panel.allowedContentTypes = [.png, .jpeg, .tiff, .pdf]\n        panel.allowsMultipleSelection = false\n        guard panel.runModal() == .OK, let url = panel.url else { return }\n        if let image = NSImage(contentsOf: url) {\n            graphImage = image\n            showGraphDigitizer = true\n            status = "Grafiekafbeelding geopend: schaal kalibreren en punten aanklikken."\n        } else {\n            status = "Afbeelding kon niet worden geopend."\n        }\n    }\n\n    private enum MeasurementKind { case response, impedance }
 
     private func importMeasurement(kind: MeasurementKind) {
         let panel = NSOpenPanel()
