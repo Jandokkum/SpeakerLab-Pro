@@ -664,7 +664,8 @@ struct MainView: View {
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Importeer SPL-respons…") { importMeasurement(kind: .response) }
-                Button("Importeer impedantie…") { importMeasurement(kind: .impedance) }\n                Button("Digitaliseer grafiekafbeelding…") { importGraphImage() }
+                Button("Importeer impedantie…") { importMeasurement(kind: .impedance) }
+                Button("Digitaliseer grafiekafbeelding…") { importGraphImage() }
             }
             if !responseMeasurements.isEmpty || !impedanceMeasurements.isEmpty {
                 Grid(alignment: .leading) {
