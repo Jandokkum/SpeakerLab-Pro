@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Charts
 import UniformTypeIdentifiers
+import PDFKit
 
 private enum SpeakerLabSection: String, CaseIterable, Identifiable {
     case overview = "Overzicht"
@@ -37,6 +38,7 @@ struct MainView: View {
     @State private var selectedDriverProfile = "SEAS P14RC (H395-08)"
     @State private var datasheetText = ""
     @State private var savedDrivers: [Driver] = DriverCatalog.loadSaved()
+    @State private var showDatasheetImporter = false
 
     private var sealed: (volume: Double, fc: Double, f3: Double)? {
         SpeakerMath.sealed(driver: project.branches[0].driver, qtc: project.targetQtc)
@@ -334,6 +336,12 @@ struct MainView: View {
             Section("Datasheet import") {
                 Text("Plak de tekst uit een fabrikant-datasheet. SpeakerLab herkent de gangbare T/S-velden en toont waarschuwingen voor waarden die gecontroleerd moeten worden.")
                     .font(.caption).foregroundStyle(.secondary)
+                Button {
+                    showDatasheetImporter = true
+                } label: {
+                    Label("Open PDF-datasheet…", systemImage: "doc.text.magnifyingglass")
+                }
+                .buttonStyle(.bordered)
                 TextEditor(text: $datasheetText)
                     .font(.system(.body, design: .monospaced))
                     .frame(minHeight: 105)
@@ -368,7 +376,29 @@ struct MainView: View {
                 Text("De parameters worden in het projectbestand opgeslagen. Meetcurves kunnen via het tabblad Metingen worden ingelezen en in Grafieken worden getoond.")
                     .foregroundStyle(.secondary)
             }
-        }.formStyle(.grouped).padding()
+        }
+        .formStyle(.grouped).padding()
+        .fileImporter(isPresented: $showDatasheetImporter, allowedContentTypes: [.pdf, .plainText, .commaSeparatedText], allowsMultipleSelection: false) { result in
+            do {
+                guard let url = try result.get().first else { return }
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                let extracted: String
+                if url.pathExtension.lowercased() == "pdf" {
+                    guard let document = PDFDocument(url: url), let text = document.string, !text.isEmpty else {
+                        status = "Geen selecteerbare tekst gevonden. Dit kan een gescande PDF zijn."
+                        return
+                    }
+                    extracted = text
+                } else {
+                    extracted = try String(contentsOf: url, encoding: .utf8)
+                }
+                datasheetText = extracted
+                status = "Datasheet ingelezen: " + url.lastPathComponent + ". Controleer de tekst en kies Analyseer en importeer."
+            } catch {
+                status = "Datasheet openen mislukt: " + error.localizedDescription
+            }
+        }
     }
 
     private var enclosureTab: some View {
