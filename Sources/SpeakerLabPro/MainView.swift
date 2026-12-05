@@ -368,7 +368,13 @@ struct MainView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 Text("Bestand: \(importedFileName)").font(.caption).foregroundStyle(.secondary)
             } else {
-                ContentUnavailableView("Nog geen meetbestand", systemImage: "waveform.path", description: Text("Kies een ASCII-, CSV- of tekstbestand. De SPL-curve verschijnt vervolgens in Grafieken."))
+                VStack(spacing: 10) {
+                    Image(systemName: "waveform.path").font(.system(size: 34)).foregroundStyle(.secondary)
+                    Text("Nog geen meetbestand").font(.headline)
+                    Text("Kies een ASCII-, CSV- of tekstbestand. De SPL-curve verschijnt vervolgens in Grafieken.")
+                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, minHeight: 150)
             }
             Spacer()
         }.padding(24)
