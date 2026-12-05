@@ -34,6 +34,9 @@ struct MainView: View {
     @State private var responseMeasurements: [MeasurementPoint] = []
     @State private var impedanceMeasurements: [MeasurementPoint] = []
     @State private var importedFileName = ""
+    @State private var selectedDriverProfile = "SEAS P14RC (H395-08)"
+    @State private var datasheetText = ""
+    @State private var savedDrivers: [Driver] = DriverCatalog.loadSaved()
 
     private var sealed: (volume: Double, fc: Double, f3: Double)? {
         SpeakerMath.sealed(driver: project.branches[0].driver, qtc: project.targetQtc)
@@ -296,9 +299,56 @@ struct MainView: View {
 
     private var driverTab: some View {
         Form {
-            Section("Project") {
-                TextField("Projectnaam", text: $project.name)
-                TextField("Naam luidsprekerunit", text: $project.branches[0].driver.name)
+            Section("Driverdatabase") {
+                Picker("Ingebouwd profiel", selection: $selectedDriverProfile) {
+                    ForEach(DriverCatalog.builtIn, id: \.name) { driver in
+                        Text(driver.name).tag(driver.name)
+                    }
+                    ForEach(savedDrivers, id: \.name) { driver in
+                        Text("Eigen: " + driver.name).tag(driver.name)
+                    }
+                }
+                HStack {
+                    Button("Laad profiel") {
+                        let all = DriverCatalog.builtIn + savedDrivers
+                        if let selected = all.first(where: { $0.name == selectedDriverProfile }) {
+                            project.branches[0].driver = selected
+                            project.driver = selected
+                            status = "Driverprofiel geladen: \(selected.name)"
+                        }
+                    }
+                    Button("Bewaar huidige driver") {
+                        do {
+                            try DriverCatalog.save(project.branches[0].driver)
+                            savedDrivers = DriverCatalog.loadSaved()
+                            selectedDriverProfile = project.branches[0].driver.name
+                            status = "Driver opgeslagen in lokale database."
+                        } catch {
+                            status = "Opslaan driver mislukt: \(error.localizedDescription)"
+                        }
+                    }
+                }
+                Text("\(DriverCatalog.builtIn.count) ingebouwde profielen · \(savedDrivers.count) eigen profielen")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Datasheet import") {
+                Text("Plak de tekst uit een fabrikant-datasheet. SpeakerLab herkent de gangbare T/S-velden en toont waarschuwingen voor waarden die gecontroleerd moeten worden.")
+                    .font(.caption).foregroundStyle(.secondary)
+                TextEditor(text: $datasheetText)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(minHeight: 105)
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.35)))
+                HStack {
+                    Button("Analyseer en importeer") {
+                        let result = DriverCatalog.parseDatasheet(datasheetText, startingFrom: project.branches[0].driver)
+                        project.branches[0].driver = result.driver
+                        project.driver = result.driver
+                        status = result.warnings.isEmpty ? "Datasheet-parameters geïmporteerd." : "Geïmporteerd met aandachtspunten: " + result.warnings.joined(separator: " ")
+                    }
+                    Button("Wis tekst") { datasheetText = "" }
+                }
+                Text("Herkenning: Fs, Vas, Qts/Qes/Qms, Re, Le, Sd, gevoeligheid en Xmax. Controleer de import altijd met de originele datasheet.")
+                    .font(.caption2).foregroundStyle(.secondary)
             }
             Section("Thiele/Small-parameters") {
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
@@ -306,6 +356,7 @@ struct MainView: View {
                     GridRow { numberField("Qes", value: $project.branches[0].driver.qes); numberField("Qms", value: $project.branches[0].driver.qms) }
                     GridRow { numberField("Vas (liter)", value: $project.branches[0].driver.vas); numberField("Re (Ω)", value: $project.branches[0].driver.re) }
                     GridRow { numberField("Le (mH)", value: $project.branches[0].driver.le); numberField("Sd (cm²)", value: $project.branches[0].driver.sd) }
+                    GridRow { numberField("Xmax (mm)", value: $project.branches[0].driver.xmax); numberField("Gevoeligheid (dB)", value: $project.branches[0].driver.sensitivity) }
                     GridRow { numberField("Gevoeligheid (dB/2,83V/1m)", value: $project.branches[0].driver.sensitivity); numberField("Akoestische offset (mm)", value: $project.branches[0].driver.acousticOffset) }
                     GridRow {
                         resultRow("Qts uit Qes/Qms", String(format: "%.3f", project.branches[0].driver.qes * project.branches[0].driver.qms / max(project.branches[0].driver.qes + project.branches[0].driver.qms, 0.000001)))
