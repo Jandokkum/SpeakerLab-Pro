@@ -30,7 +30,7 @@ jobs:
             mkdir -p /tmp/speakerlab-import
             unzip -q SpeakerLabPro_1_3_Sourcepakket.zip -d /tmp/speakerlab-import
             test -d /tmp/speakerlab-import/SpeakerLabPro_1_3
-            rsync -a --exclude='.git' /tmp/speakerlab-import/SpeakerLabPro_1_3/ ./
+            rsync -a --exclude='.git' --exclude='.github/' /tmp/speakerlab-import/SpeakerLabPro_1_3/ ./
             rm SpeakerLabPro_1_3_Sourcepakket.zip
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
