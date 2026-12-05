@@ -154,18 +154,21 @@ struct MainView: View {
             .background(Color(red: 0.055, green: 0.085, blue: 0.14))
             Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(height: 1)
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    switch selectedSection {
-                    case .driver: driverTab
-                    case .branches: branchesTab
-                    case .enclosure: enclosureTab
-                    case .crossover: crossoverTab
-                    case .measurements: measurementsTab
-                    case .graphs: graphsTab
-                    case .overview: driverTab
+                GeometryReader { geometry in
+                    VStack(alignment: .leading, spacing: 12) {
+                        switch selectedSection {
+                        case .driver: driverTab
+                        case .branches: branchesTab
+                        case .enclosure: enclosureTab
+                        case .crossover: crossoverTab
+                        case .measurements: measurementsTab
+                        case .graphs: graphsTab
+                        case .overview: driverTab
+                        }
                     }
+                    .frame(width: max(0, geometry.size.width - 20), alignment: .leading)
+                    .padding(10)
                 }
-                .padding(10)
             }
             .background(Color(red: 0.043, green: 0.067, blue: 0.11))
         }
