@@ -721,11 +721,16 @@ struct MainView: View {
     }
 
     private func numberField(_ title: String, value: Binding<Double>) -> some View {
-        HStack {
-            Text(title).frame(width: 190, alignment: .leading)
+        HStack(spacing: 6) {
+            Text(title)
+                .font(.system(size: 10))
+                .frame(width: 122, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             TextField(title, value: value, format: .number.precision(.fractionLength(0...4)))
-                .textFieldStyle(.roundedBorder).frame(width: 130)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 82)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func resultRow(_ title: String, _ value: String) -> some View {
