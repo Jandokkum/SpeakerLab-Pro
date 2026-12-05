@@ -77,7 +77,8 @@ struct MainView: View {
             Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(height: 1)
             HStack(spacing: 0) {
                 configurationPanel
-                    .frame(width: 420)
+                    .frame(width: 480)
+                    .clipped()
                 Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(width: 1)
                 resultsWorkspace
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -166,8 +167,10 @@ struct MainView: View {
                         case .overview: driverTab
                         }
                     }
-                    .frame(width: max(0, geometry.size.width - 20), alignment: .leading)
+                    .frame(width: max(0, geometry.size.width - 20), alignment: .topLeading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
             }
             .background(Color(red: 0.043, green: 0.067, blue: 0.11))
@@ -326,23 +329,45 @@ struct MainView: View {
                         Text("Eigen: " + driver.name).tag(driver.name)
                     }
                 }
-                HStack {
-                    Button("Laad profiel") {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Button("Laad profiel") {
                         let all = DriverCatalog.builtIn + savedDrivers
                         if let selected = all.first(where: { $0.name == selectedDriverProfile }) {
                             project.branches[0].driver = selected
                             project.driver = selected
                             status = "Driverprofiel geladen: \(selected.name)"
                         }
+                        }
+                        Button("Bewaar huidige driver") {
+                            do {
+                                try DriverCatalog.save(project.branches[0].driver)
+                                savedDrivers = DriverCatalog.loadSaved()
+                                selectedDriverProfile = project.branches[0].driver.name
+                                status = "Driver opgeslagen in lokale database."
+                            } catch {
+                                status = "Opslaan driver mislukt: \(error.localizedDescription)"
+                            }
+                        }
                     }
-                    Button("Bewaar huidige driver") {
-                        do {
-                            try DriverCatalog.save(project.branches[0].driver)
-                            savedDrivers = DriverCatalog.loadSaved()
-                            selectedDriverProfile = project.branches[0].driver.name
-                            status = "Driver opgeslagen in lokale database."
-                        } catch {
-                            status = "Opslaan driver mislukt: \(error.localizedDescription)"
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button("Laad profiel") {
+                            let all = DriverCatalog.builtIn + savedDrivers
+                            if let selected = all.first(where: { $0.name == selectedDriverProfile }) {
+                                project.branches[0].driver = selected
+                                project.driver = selected
+                                status = "Driverprofiel geladen: \(selected.name)"
+                            }
+                        }
+                        Button("Bewaar huidige driver") {
+                            do {
+                                try DriverCatalog.save(project.branches[0].driver)
+                                savedDrivers = DriverCatalog.loadSaved()
+                                selectedDriverProfile = project.branches[0].driver.name
+                                status = "Driver opgeslagen in lokale database."
+                            } catch {
+                                status = "Opslaan driver mislukt: \(error.localizedDescription)"
+                            }
                         }
                     }
                 }
