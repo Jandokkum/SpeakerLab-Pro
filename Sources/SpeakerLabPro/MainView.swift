@@ -389,7 +389,7 @@ struct MainView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.automatic).padding()
+        .formStyle(.grouped).padding()
         .fileImporter(isPresented: $showDatasheetImporter, allowedContentTypes: [.pdf, .plainText, .commaSeparatedText], allowsMultipleSelection: false) { result in
             do {
                 guard let url = try result.get().first else { return }
@@ -462,7 +462,7 @@ struct MainView: View {
                 Text("Dit is een lineair klein-signaal lumped-parameter model. Poortafstraling wordt als volume-snelheid benaderd. Gemeenschappelijke luchtvolumes van meerdere drivers, poortcompressie, turbulentie, niet-lineaire verliezen, baffle-diffractie en directiviteit zijn nog niet gemodelleerd.")
                     .foregroundStyle(.secondary)
             }
-        }.formStyle(.automatic).padding()
+        }.formStyle(.grouped).padding()
     }
 
     private var crossoverTab: some View {
@@ -488,7 +488,7 @@ struct MainView: View {
                     resultRow("Ingangsimpedantie", "\(crossoverSimulation.impedance.count) punten")
                 }
             }
-        }.formStyle(.automatic).padding()
+        }.formStyle(.grouped).padding()
     }
 
     private var branchesTab: some View {
@@ -581,7 +581,7 @@ struct MainView: View {
                 }
             }
         }
-        .formStyle(.automatic)
+        .formStyle(.grouped)
         .padding()
     }
 
