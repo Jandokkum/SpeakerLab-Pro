@@ -374,7 +374,7 @@ struct MainView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Thiele/Small-parameters").font(.headline).foregroundStyle(.primary)
-                Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                     GridRow { numberField("Fs (Hz)", value: $project.branches[0].driver.fs); numberField("Qts", value: $project.branches[0].driver.qts) }
                     GridRow { numberField("Qes", value: $project.branches[0].driver.qes); numberField("Qms", value: $project.branches[0].driver.qms) }
                     GridRow { numberField("Vas (liter)", value: $project.branches[0].driver.vas); numberField("Re (Ω)", value: $project.branches[0].driver.re) }
@@ -743,7 +743,6 @@ struct MainView: View {
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 82)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func resultRow(_ title: String, _ value: String) -> some View {
