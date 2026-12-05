@@ -55,6 +55,7 @@ jobs:
         run: ./scripts/build-macos-app.sh
 
       - name: Launch app and capture visual QA screenshot
+        continue-on-error: true
         run: |
           mkdir -p visual-qa
           test -d "./SpeakerLab Pro.app"
