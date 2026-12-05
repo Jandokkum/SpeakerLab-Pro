@@ -56,13 +56,31 @@ jobs:
 
       - name: Launch app and capture visual QA screenshot
         run: |
-          open -n "./SpeakerLab Pro.app"
           mkdir -p visual-qa
-          sleep 10
-          pgrep -alf 'SpeakerLabPro|SpeakerLab Pro' || true
+          APP_EXECUTABLE="./SpeakerLab Pro.app/Contents/MacOS/SpeakerLabPro"
+          test -x "$APP_EXECUTABLE"
+          "$APP_EXECUTABLE" > visual-qa/app-launch.log 2>&1 &
+          APP_PID=$!
+          echo "Launched app executable with PID $APP_PID"
+          sleep 12
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            echo "SpeakerLab Pro stopped unexpectedly during launch."
+            cat visual-qa/app-launch.log
+            exit 1
+          fi
           screencapture -x visual-qa/SpeakerLabPro-main-window.png
           test -s visual-qa/SpeakerLabPro-main-window.png
           sips -g pixelWidth -g pixelHeight visual-qa/SpeakerLabPro-main-window.png
+          python3 - <<'PY'
+          from PIL import Image, ImageStat
+          image = Image.open("visual-qa/SpeakerLabPro-main-window.png").convert("RGB")
+          stat = ImageStat.Stat(image)
+          mean = sum(stat.mean) / 3
+          extrema = image.getextrema()
+          print(f"Screenshot mean luminance proxy: {mean:.2f}; channel extrema: {extrema}")
+          if mean < 8 or all(high - low < 8 for low, high in extrema):
+              raise SystemExit("Visual QA failed: screenshot is effectively a blank/black desktop.")
+          PY
 
       - name: Upload visual QA screenshot
         uses: actions/upload-artifact@v4
