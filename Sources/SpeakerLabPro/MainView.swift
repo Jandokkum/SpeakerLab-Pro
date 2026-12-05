@@ -374,7 +374,7 @@ struct MainView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Thiele/Small-parameters").font(.headline).foregroundStyle(.primary)
-                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 10) {
                     GridRow { numberField("Fs (Hz)", value: $project.branches[0].driver.fs); numberField("Qts", value: $project.branches[0].driver.qts) }
                     GridRow { numberField("Qes", value: $project.branches[0].driver.qes); numberField("Qms", value: $project.branches[0].driver.qms) }
                     GridRow { numberField("Vas (liter)", value: $project.branches[0].driver.vas); numberField("Re (Ω)", value: $project.branches[0].driver.re) }
@@ -430,7 +430,7 @@ struct MainView: View {
             if project.boxType == "Basreflex" {
                 VStack(alignment: .leading, spacing: 8) {
                 Text("Basreflex").font(.headline).foregroundStyle(.primary)
-                    Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
+                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 10) {
                         GridRow { numberField("Netto volume (liter)", value: $project.volume); numberField("Afstemming Fb (Hz)", value: $project.tuning) }
                         GridRow { numberField("Poortdiameter (cm)", value: $project.portDiameter); Spacer() }
                     }
@@ -538,7 +538,7 @@ struct MainView: View {
                     }
                     Text("Let op: berekenen vervangt de bestaande componenten in deze tak. De 3e- en 4e-orde Butterworth-waarden zijn ladderprototypes voor een ideale spanningsbron en een resistieve belasting Re. De 2e-orde Linkwitz-Riley is een elektrisch startprototype. Werkelijke akoestische uitlijning vereist gemeten impedantie- en SPL-curves, inclusief baffle en fase. De componenten worden daarna met de netwerksolver doorgerekend.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
+                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 8) {
                         GridRow { numberField("Fs (Hz)", value: $branch.driver.fs); numberField("Qts", value: $branch.driver.qts) }
                         GridRow { numberField("Qes", value: $branch.driver.qes); numberField("Qms", value: $branch.driver.qms) }
                         GridRow { numberField("Vas (liter)", value: $branch.driver.vas); numberField("Re (Ω)", value: $branch.driver.re) }
@@ -734,15 +734,16 @@ struct MainView: View {
     }
 
     private func numberField(_ title: String, value: Binding<Double>) -> some View {
-        HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.system(size: 10))
-                .frame(width: 122, alignment: .leading)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             TextField(title, value: value, format: .number.precision(.fractionLength(0...4)))
                 .textFieldStyle(.roundedBorder)
-                .frame(width: 82)
+                .frame(maxWidth: .infinity)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func resultRow(_ title: String, _ value: String) -> some View {
