@@ -312,8 +312,9 @@ struct MainView: View {
     }
 
     private var driverTab: some View {
-        Form {
-            Section("Driverdatabase") {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Driverdatabase").font(.headline).foregroundStyle(.primary)
                 Picker("Ingebouwd profiel", selection: $selectedDriverProfile) {
                     ForEach(DriverCatalog.builtIn, id: \.name) { driver in
                         Text(driver.name).tag(driver.name)
@@ -345,7 +346,8 @@ struct MainView: View {
                 Text("\(DriverCatalog.builtIn.count) ingebouwde profielen · \(savedDrivers.count) eigen profielen")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Datasheet import") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Datasheet import").font(.headline).foregroundStyle(.primary)
                 Text("Plak de tekst uit een fabrikant-datasheet. SpeakerLab herkent de gangbare T/S-velden en toont waarschuwingen voor waarden die gecontroleerd moeten worden.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button {
@@ -370,7 +372,8 @@ struct MainView: View {
                 Text("Herkenning: Fs, Vas, Qts/Qes/Qms, Re, Le, Sd, gevoeligheid en Xmax. Controleer de import altijd met de originele datasheet.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
-            Section("Thiele/Small-parameters") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Thiele/Small-parameters").font(.headline).foregroundStyle(.primary)
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
                     GridRow { numberField("Fs (Hz)", value: $project.branches[0].driver.fs); numberField("Qts", value: $project.branches[0].driver.qts) }
                     GridRow { numberField("Qes", value: $project.branches[0].driver.qes); numberField("Qms", value: $project.branches[0].driver.qms) }
@@ -384,12 +387,13 @@ struct MainView: View {
                     }
                 }
             }
-            Section("Ingevoerde gegevens") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Ingevoerde gegevens").font(.headline).foregroundStyle(.primary)
                 Text("De parameters worden in het projectbestand opgeslagen. Meetcurves kunnen via het tabblad Metingen worden ingelezen en in Grafieken worden getoond.")
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped).padding()
+        .padding()
         .fileImporter(isPresented: $showDatasheetImporter, allowedContentTypes: [.pdf, .plainText, .commaSeparatedText], allowsMultipleSelection: false) { result in
             do {
                 guard let url = try result.get().first else { return }
@@ -414,8 +418,9 @@ struct MainView: View {
     }
 
     private var enclosureTab: some View {
-        Form {
-            Section("Type behuizing") {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Type behuizing").font(.headline).foregroundStyle(.primary)
                 Picker("Uitvoering", selection: $project.boxType) {
                     Text("Vrije lucht").tag("Vrije lucht")
                     Text("Gesloten").tag("Gesloten")
@@ -423,7 +428,8 @@ struct MainView: View {
                 }.pickerStyle(.segmented)
             }
             if project.boxType == "Basreflex" {
-                Section("Basreflex") {
+                VStack(alignment: .leading, spacing: 8) {
+                Text("Basreflex").font(.headline).foregroundStyle(.primary)
                     Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 10) {
                         GridRow { numberField("Netto volume (liter)", value: $project.volume); numberField("Afstemming Fb (Hz)", value: $project.tuning) }
                         GridRow { numberField("Poortdiameter (cm)", value: $project.portDiameter); Spacer() }
@@ -439,7 +445,8 @@ struct MainView: View {
                     }
                 }
             } else if project.boxType == "Gesloten" {
-                Section("Gesloten behuizing") {
+                VStack(alignment: .leading, spacing: 8) {
+                Text("Gesloten behuizing").font(.headline).foregroundStyle(.primary)
                     numberField("Doel-Qtc", value: $project.targetQtc)
                     if let r = sealed {
                         resultRow("Advies kastvolume", String(format: "%.1f liter", r.volume))
@@ -451,35 +458,40 @@ struct MainView: View {
                 }
             }
             if project.boxType == "Vrije lucht" {
-                Section("Vrije-luchtmeting") {
+                VStack(alignment: .leading, spacing: 8) {
+                Text("Vrije-luchtmeting").font(.headline).foregroundStyle(.primary)
                     Text("Er wordt geen kastbelasting toegepast. Gebruik deze instelling voor een vrijelucht-driveranalyse of om een simulatie met een meting zonder kast te vergelijken.")
                         .foregroundStyle(.secondary)
                 }
             }
-            Section("Rekenmodel en grenzen") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Rekenmodel en grenzen").font(.headline).foregroundStyle(.primary)
                 Text("De kastbelasting is nu gekoppeld aan de elektrische driverimpedantie en de akoestische frequentierespons. Gesloten kasten gebruiken de kastcompliantie; basreflexkasten gebruiken kastcompliantie, poortmassa en instelbare verliesfactoren QL, Qa en Qp.")
                     .foregroundStyle(.secondary)
                 Text("Dit is een lineair klein-signaal lumped-parameter model. Poortafstraling wordt als volume-snelheid benaderd. Gemeenschappelijke luchtvolumes van meerdere drivers, poortcompressie, turbulentie, niet-lineaire verliezen, baffle-diffractie en directiviteit zijn nog niet gemodelleerd.")
                     .foregroundStyle(.secondary)
             }
-        }.formStyle(.grouped).padding()
+        }.padding()
     }
 
     private var crossoverTab: some View {
-        Form {
-            Section("Meerwegsysteem") {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Meerwegsysteem").font(.headline).foregroundStyle(.primary)
                 resultRow("Aantal luidsprekerunits", "\(project.branches.count)")
                 resultRow("Aantal filtercomponenten", "\(project.branches.reduce(0) { $0 + $1.parts.count })")
                 Text("Elke unit heeft een eigen filtertak. Alle takken worden samen op één versterkeringang aangesloten en elektrisch gezamenlijk doorgerekend.")
                     .foregroundStyle(.secondary)
             }
-            Section("Filtertopologie") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Filtertopologie").font(.headline).foregroundStyle(.primary)
                 Text("De componentenlijst bepaalt de laddertopologie: seriecomponenten voeren door naar een volgende knoop; parallelcomponenten worden vanaf de op dat moment bereikte knoop naar massa aangesloten.")
                     .foregroundStyle(.secondary)
                 Text("Voorbeeld: tweeter — condensator in serie en spoel parallel; woofer — spoel in serie en condensator parallel.")
                     .font(.callout)
             }
-            Section("Berekeningsstatus") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Berekeningsstatus").font(.headline).foregroundStyle(.primary)
                 if let error = crossoverSimulation.error {
                     Text(error).foregroundStyle(.orange)
                 } else {
@@ -488,12 +500,13 @@ struct MainView: View {
                     resultRow("Ingangsimpedantie", "\(crossoverSimulation.impedance.count) punten")
                 }
             }
-        }.formStyle(.grouped).padding()
+        }.padding()
     }
 
     private var branchesTab: some View {
-        Form {
-            Section("Luidsprekerunits en filtertakken") {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Luidsprekerunits en filtertakken").font(.headline).foregroundStyle(.primary)
                 Text("Voeg hier elke fysieke driver afzonderlijk toe. Elke unit heeft eigen T/S-gegevens, akoestische offset, polariteit, wisselfrequentie en filtercomponenten.")
                     .foregroundStyle(.secondary)
             }
