@@ -785,7 +785,21 @@ struct MainView: View {
         }
     }
 
-    private func importGraphImage() {\n        let panel = NSOpenPanel()\n        panel.allowedContentTypes = [.png, .jpeg, .tiff, .pdf]\n        panel.allowsMultipleSelection = false\n        guard panel.runModal() == .OK, let url = panel.url else { return }\n        if let image = NSImage(contentsOf: url) {\n            graphImage = image\n            showGraphDigitizer = true\n            status = "Grafiekafbeelding geopend: schaal kalibreren en punten aanklikken."\n        } else {\n            status = "Afbeelding kon niet worden geopend."\n        }\n    }\n\n    private enum MeasurementKind { case response, impedance }
+    private func importGraphImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .jpeg, .tiff, .pdf]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if let image = NSImage(contentsOf: url) {
+            graphImage = image
+            showGraphDigitizer = true
+            status = "Grafiekafbeelding geopend: schaal kalibreren en punten aanklikken."
+        } else {
+            status = "Afbeelding kon niet worden geopend."
+        }
+    }
+
+    private enum MeasurementKind { case response, impedance }
 
     private func importMeasurement(kind: MeasurementKind) {
         let panel = NSOpenPanel()
