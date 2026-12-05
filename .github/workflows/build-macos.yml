@@ -55,13 +55,14 @@ jobs:
         run: ./scripts/build-macos-app.sh
 
       - name: Launch app and capture visual QA screenshot
-        continue-on-error: true
         run: |
           mkdir -p visual-qa
           test -d "./SpeakerLab Pro.app"
-          open -n "./SpeakerLab Pro.app" || true
-          sleep 12
-          pgrep -alf "SpeakerLabPro" || true
+          open -na "./SpeakerLab Pro.app"
+          sleep 3
+          osascript -e 'tell application "SpeakerLab Pro" to activate'
+          sleep 10
+          pgrep -alf "SpeakerLabPro"
           screencapture -x visual-qa/SpeakerLabPro-main-window.png
           test -s visual-qa/SpeakerLabPro-main-window.png
           sips -g pixelWidth -g pixelHeight visual-qa/SpeakerLabPro-main-window.png
