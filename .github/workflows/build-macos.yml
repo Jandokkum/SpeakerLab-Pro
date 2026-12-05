@@ -58,9 +58,9 @@ jobs:
         run: |
           mkdir -p visual-qa
           test -d "./SpeakerLab Pro.app"
-          open -na "./SpeakerLab Pro.app"
+          open -n "./SpeakerLab Pro.app"
           sleep 3
-          osascript -e 'tell application "SpeakerLab Pro" to activate'
+          osascript -e 'tell application id "nl.speakerlab.pro" to activate'
           sleep 10
           pgrep -alf "SpeakerLabPro"
           screencapture -x visual-qa/SpeakerLabPro-main-window.png
