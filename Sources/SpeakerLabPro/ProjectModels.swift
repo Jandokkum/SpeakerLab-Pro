@@ -36,12 +36,13 @@ struct Driver: Codable {
     var re = 6.2
     var le = 0.5
     var sd = 132.0
+    var xmax = 5.0
     var sensitivity = 87.0
     var acousticOffset = 0.0
     var polarity = 1
 
     private enum CodingKeys: String, CodingKey {
-        case name, fs, qts, qes, qms, vas, re, le, sd, sensitivity, acousticOffset, polarity
+        case name, fs, qts, qes, qms, vas, re, le, sd, xmax, sensitivity, acousticOffset, polarity
     }
 
     init() {}
@@ -58,6 +59,7 @@ struct Driver: Codable {
         re = try c.decodeIfPresent(Double.self, forKey: .re) ?? 6.2
         le = try c.decodeIfPresent(Double.self, forKey: .le) ?? 0.5
         sd = try c.decodeIfPresent(Double.self, forKey: .sd) ?? 132.0
+        xmax = try c.decodeIfPresent(Double.self, forKey: .xmax) ?? 5.0
         sensitivity = try c.decodeIfPresent(Double.self, forKey: .sensitivity) ?? 87.0
         acousticOffset = try c.decodeIfPresent(Double.self, forKey: .acousticOffset) ?? 0.0
         polarity = try c.decodeIfPresent(Int.self, forKey: .polarity) ?? 1
@@ -74,6 +76,7 @@ struct Driver: Codable {
         try c.encode(re, forKey: .re)
         try c.encode(le, forKey: .le)
         try c.encode(sd, forKey: .sd)
+        try c.encode(xmax, forKey: .xmax)
         try c.encode(sensitivity, forKey: .sensitivity)
         try c.encode(acousticOffset, forKey: .acousticOffset)
         try c.encode(polarity, forKey: .polarity)
