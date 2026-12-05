@@ -1,0 +1,69 @@
+name: Build SpeakerLab Pro for Apple Silicon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'SpeakerLabPro_1_3_Sourcepakket.zip'
+      - '.github/workflows/build-macos.yml'
+      - 'Sources/**'
+      - 'Package.swift'
+      - 'scripts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Import source package when uploaded
+        run: |
+          if [ -f SpeakerLabPro_1_3_Sourcepakket.zip ]; then
+            rm -rf /tmp/speakerlab-import
+            mkdir -p /tmp/speakerlab-import
+            unzip -q SpeakerLabPro_1_3_Sourcepakket.zip -d /tmp/speakerlab-import
+            test -d /tmp/speakerlab-import/SpeakerLabPro_1_3
+            rsync -a --exclude='.git' /tmp/speakerlab-import/SpeakerLabPro_1_3/ ./
+            rm SpeakerLabPro_1_3_Sourcepakket.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Import SpeakerLab Pro 1.3 source package"
+              git push
+            fi
+          fi
+
+      - name: Verify Apple Silicon runner
+        run: |
+          sw_vers
+          swift --version
+          echo "Runner architecture: $(uname -m)"
+          test "$(uname -m)" = "arm64"
+
+      - name: Run engine regression tests
+        run: ./scripts/run-engine-tests.sh
+
+      - name: Build native macOS app
+        run: ./scripts/build-macos-app.sh
+
+      - name: Package and verify DMG
+        env:
+          SPEAKERLAB_VERSION: 1.3
+          SPEAKERLAB_ARCH: arm64
+        run: ./scripts/package-dmg.sh
+
+      - name: Upload downloadable DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpeakerLabPro-1.3-macOS-arm64
+          path: SpeakerLabPro-1.3-macOS-arm64.dmg
+          if-no-files-found: error
+          retention-days: 30
