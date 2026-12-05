@@ -357,7 +357,7 @@ struct MainView: View {
                     GridRow { numberField("Vas (liter)", value: $project.branches[0].driver.vas); numberField("Re (Ω)", value: $project.branches[0].driver.re) }
                     GridRow { numberField("Le (mH)", value: $project.branches[0].driver.le); numberField("Sd (cm²)", value: $project.branches[0].driver.sd) }
                     GridRow { numberField("Xmax (mm)", value: $project.branches[0].driver.xmax); numberField("Gevoeligheid (dB)", value: $project.branches[0].driver.sensitivity) }
-                    GridRow { numberField("Gevoeligheid (dB/2,83V/1m)", value: $project.branches[0].driver.sensitivity); numberField("Akoestische offset (mm)", value: $project.branches[0].driver.acousticOffset) }
+                    GridRow { numberField("Akoestische offset (mm)", value: $project.branches[0].driver.acousticOffset); Spacer() }
                     GridRow {
                         resultRow("Qts uit Qes/Qms", String(format: "%.3f", project.branches[0].driver.qes * project.branches[0].driver.qms / max(project.branches[0].driver.qes + project.branches[0].driver.qms, 0.000001)))
                         Spacer()
