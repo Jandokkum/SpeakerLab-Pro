@@ -3,7 +3,31 @@ import AppKit
 import Charts
 import UniformTypeIdentifiers
 
+private enum SpeakerLabSection: String, CaseIterable, Identifiable {
+    case overview = "Overzicht"
+    case driver = "Luidspreker"
+    case branches = "Units"
+    case enclosure = "Kast & poort"
+    case crossover = "Wisselfilter"
+    case graphs = "Grafieken"
+    case measurements = "Metingen"
+
+    var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .overview: return "square.grid.2x2"
+        case .driver: return "speaker.wave.2"
+        case .branches: return "speaker.3"
+        case .enclosure: return "shippingbox"
+        case .crossover: return "point.3.connected.trianglepath.dotted"
+        case .graphs: return "chart.xyaxis.line"
+        case .measurements: return "waveform.path.ecg"
+        }
+    }
+}
+
 struct MainView: View {
+    @State private var selectedSection: SpeakerLabSection = .overview
     @State private var project = SpeakerProject()
     @State private var impedance = 8.0
     @State private var status = "Klaar"
@@ -41,34 +65,223 @@ struct MainView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("SpeakerLab Pro").font(.system(size: 23, weight: .semibold))
-                    Text(project.name).font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 0) {
+            sidebar
+                .frame(width: 218)
+            Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(width: 1)
+            VStack(spacing: 0) {
+                topBar
+                Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(height: 1)
+                detailContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack {
+                    Circle().fill(Color(red: 0.06, green: 0.72, blue: 0.58)).frame(width: 7, height: 7)
+                    Text(status).font(.caption).foregroundStyle(Color(red: 0.62, green: 0.69, blue: 0.80))
+                    Spacer()
+                    Text("SpeakerLab Pro · macOS").font(.caption2).foregroundStyle(Color(red: 0.40, green: 0.49, blue: 0.62))
                 }
-                Spacer()
-                Button("Project openen…", action: openProject)
-                Button("Project opslaan…", action: saveProject).keyboardShortcut("s")
+                .padding(.horizontal, 18).padding(.vertical, 9)
+                .background(Color(red: 0.055, green: 0.085, blue: 0.14))
             }
-            .padding(18)
-            Divider()
-            TabView {
-                driverTab.tabItem { Label("Luidspreker", systemImage: "speaker.wave.2") }
-                branchesTab.tabItem { Label("Units", systemImage: "speaker.3") }
-                enclosureTab.tabItem { Label("Behuizing", systemImage: "shippingbox") }
-                crossoverTab.tabItem { Label("Wisselfilter", systemImage: "point.3.connected.trianglepath.dotted") }
-                graphsTab.tabItem { Label("Grafieken", systemImage: "chart.xyaxis.line") }
-                measurementsTab.tabItem { Label("Metingen", systemImage: "waveform.path.ecg") }
-            }
-            HStack {
-                Text(status).font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Text("Prototype 1.0 · macOS 13+").font(.caption2).foregroundStyle(.tertiary)
-            }.padding(.horizontal, 18).padding(.vertical, 8)
-            Divider()
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Color(red: 0.043, green: 0.067, blue: 0.11))
+        .preferredColorScheme(.dark)
+        .frame(minWidth: 1050, minHeight: 700)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9).fill(Color(red: 0.02, green: 0.48, blue: 0.68))
+                    Image(systemName: "speaker.wave.3.fill").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                }.frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("SpeakerLab Pro").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    Text("LOUDSPEAKER DESIGN").font(.system(size: 8, weight: .bold)).tracking(1.1).foregroundStyle(Color(red: 0.34, green: 0.72, blue: 0.85))
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 24)
+
+            Text("PROJECT").font(.system(size: 9, weight: .bold)).tracking(1.4)
+                .foregroundStyle(Color(red: 0.43, green: 0.52, blue: 0.65))
+                .padding(.horizontal, 17).padding(.bottom, 8)
+            VStack(spacing: 4) {
+                ForEach([SpeakerLabSection.overview, .driver, .branches, .enclosure, .crossover, .graphs, .measurements]) { section in
+                    sidebarItem(section)
+                }
+            }
+            Spacer(minLength: 20)
+            VStack(alignment: .leading, spacing: 7) {
+                Text("ACTIEF PROJECT").font(.system(size: 9, weight: .bold)).tracking(1.2)
+                    .foregroundStyle(Color(red: 0.43, green: 0.52, blue: 0.65))
+                Text(project.name).font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color(red: 0.78, green: 0.84, blue: 0.92)).lineLimit(2)
+                Text("\(project.branches.count) luidsprekerunit(s)")
+                    .font(.system(size: 10)).foregroundStyle(Color(red: 0.42, green: 0.53, blue: 0.67))
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(red: 0.075, green: 0.11, blue: 0.18))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .padding(12)
+        }
+        .frame(maxHeight: .infinity)
+        .background(Color(red: 0.055, green: 0.085, blue: 0.14))
+    }
+
+    private func sidebarItem(_ section: SpeakerLabSection) -> some View {
+        Button {
+            selectedSection = section
+        } label: {
+            HStack(spacing: 11) {
+                Image(systemName: section.symbol).font(.system(size: 14, weight: .medium)).frame(width: 18)
+                Text(section.rawValue).font(.system(size: 12, weight: selectedSection == section ? .semibold : .medium))
+                Spacer()
+                if selectedSection == section {
+                    RoundedRectangle(cornerRadius: 2).fill(Color(red: 0.20, green: 0.75, blue: 0.91)).frame(width: 3, height: 18)
+                }
+            }
+            .foregroundStyle(selectedSection == section ? Color.white : Color(red: 0.62, green: 0.69, blue: 0.80))
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .background(selectedSection == section ? Color(red: 0.09, green: 0.22, blue: 0.34) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 9)
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(selectedSection.rawValue).font(.system(size: 19, weight: .semibold)).foregroundStyle(.white)
+                Text(project.name).font(.system(size: 10)).foregroundStyle(Color(red: 0.55, green: 0.64, blue: 0.76))
+            }
+            Spacer()
+            Button(action: openProject) {
+                Label("Openen", systemImage: "folder").font(.system(size: 11, weight: .medium))
+            }.buttonStyle(.bordered).tint(Color(red: 0.22, green: 0.40, blue: 0.55))
+            Button(action: saveProject) {
+                Label("Opslaan", systemImage: "square.and.arrow.down").font(.system(size: 11, weight: .semibold))
+            }.buttonStyle(.borderedProminent).tint(Color(red: 0.02, green: 0.48, blue: 0.68)).keyboardShortcut("s")
+        }
+        .padding(.horizontal, 20).padding(.vertical, 14)
+        .background(Color(red: 0.065, green: 0.10, blue: 0.16))
+    }
+
+    @ViewBuilder
+    private var detailContent: some View {
+        switch selectedSection {
+        case .overview: overviewView
+        case .driver: driverTab
+        case .branches: branchesTab
+        case .enclosure: enclosureTab
+        case .crossover: crossoverTab
+        case .graphs: graphsTab
+        case .measurements: measurementsTab
+        }
+    }
+
+    private var overviewView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    overviewMetric("LUIDSPREKERUNITS", value: "\(project.branches.count)", symbol: "speaker.3")
+                    overviewMetric("FILTERCOMPONENTEN", value: "\(project.branches.reduce(0) { $0 + $1.parts.count })", symbol: "point.3.connected.trianglepath.dotted")
+                    overviewMetric("KASTVOLUME", value: String(format: "%.1f L", project.volume), symbol: "shippingbox")
+                    overviewMetric("AFSTEMMING", value: String(format: "%.1f Hz", project.tuning), symbol: "waveform")
+                }
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        sectionHeading("Projectinstellingen", subtitle: "Basisgegevens en huidige configuratie")
+                        TextField("Projectnaam", text: $project.name)
+                            .textFieldStyle(.roundedBorder)
+                        HStack {
+                            Text("Behuizing").foregroundStyle(.secondary)
+                            Spacer()
+                            Text(project.boxType).fontWeight(.semibold)
+                        }.font(.system(size: 12))
+                        HStack {
+                            Text("Primaire unit").foregroundStyle(.secondary)
+                            Spacer()
+                            Text(project.branches.first?.driver.name ?? "Geen unit").fontWeight(.semibold)
+                        }.font(.system(size: 12))
+                        Button("Luidsprekergegevens aanpassen") { selectedSection = .driver }
+                            .buttonStyle(.bordered).tint(Color.cyan)
+                    }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(red: 0.075, green: 0.11, blue: 0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    VStack(alignment: .leading, spacing: 12) {
+                        sectionHeading("Snel naar", subtitle: "Veelgebruikte onderdelen")
+                        quickAction("Kast & poort", symbol: "shippingbox") { selectedSection = .enclosure }
+                        quickAction("Wisselfilter", symbol: "point.3.connected.trianglepath.dotted") { selectedSection = .crossover }
+                        quickAction("Grafieken bekijken", symbol: "chart.xyaxis.line") { selectedSection = .graphs }
+                        quickAction("Meetgegevens importeren", symbol: "waveform.path.ecg") { selectedSection = .measurements }
+                    }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(red: 0.075, green: 0.11, blue: 0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    sectionHeading("Frequentierespons", subtitle: "Berekende som van de actieve filtertakken")
+                    if !crossoverSimulation.combined.isEmpty {
+                        Chart {
+                            ForEach(crossoverSimulation.combined) { point in
+                                LineMark(x: .value("Frequentie", point.frequency), y: .value("SPL", point.value))
+                                    .foregroundStyle(Color(red: 0.20, green: 0.75, blue: 0.91))
+                                    .lineStyle(StrokeStyle(lineWidth: 2.5))
+                            }
+                        }
+                        .chartXScale(type: .log)
+                        .chartXAxisLabel("Frequentie (Hz)")
+                        .chartYAxisLabel("Relatief SPL (dB)")
+                        .frame(height: 230)
+                        .padding(12)
+                        .background(Color(red: 0.045, green: 0.07, blue: 0.115))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    } else {
+                        Text(crossoverSimulation.error ?? "Nog geen respons beschikbaar.")
+                            .foregroundStyle(.secondary).padding(.vertical, 28)
+                    }
+                }
+                .padding(16).background(Color(red: 0.075, green: 0.11, blue: 0.18))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .padding(20)
+        }
+        .background(Color(red: 0.043, green: 0.067, blue: 0.11))
+    }
+
+    private func overviewMetric(_ title: String, value: String, symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Image(systemName: symbol).foregroundStyle(Color(red: 0.20, green: 0.75, blue: 0.91))
+            Text(title).font(.system(size: 8, weight: .bold)).tracking(0.7)
+                .foregroundStyle(Color(red: 0.55, green: 0.64, blue: 0.76))
+            Text(value).font(.system(size: 19, weight: .semibold, design: .rounded)).foregroundStyle(.white)
+        }
+        .padding(13).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(red: 0.075, green: 0.11, blue: 0.18))
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+    }
+
+    private func sectionHeading(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+            Text(subtitle).font(.system(size: 10)).foregroundStyle(Color(red: 0.55, green: 0.64, blue: 0.76))
+        }
+    }
+
+    private func quickAction(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                Image(systemName: symbol).foregroundStyle(Color(red: 0.20, green: 0.75, blue: 0.91)).frame(width: 18)
+                Text(title).font(.system(size: 11, weight: .medium))
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 7)
+        }.buttonStyle(.plain)
     }
 
     private var driverTab: some View {
