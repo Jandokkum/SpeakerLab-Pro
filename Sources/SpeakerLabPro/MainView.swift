@@ -77,7 +77,7 @@ struct MainView: View {
             Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(height: 1)
             HStack(spacing: 0) {
                 configurationPanel
-                    .frame(width: 430)
+                    .frame(width: 500)
                 Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(width: 1)
                 resultsWorkspace
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,7 +93,7 @@ struct MainView: View {
         }
         .background(Color(red: 0.043, green: 0.067, blue: 0.11))
         .preferredColorScheme(.dark)
-        .frame(minWidth: 1180, minHeight: 760)
+        .frame(minWidth: 1320, minHeight: 760)
         .sheet(isPresented: $showGraphDigitizer) {
             if let graphImage {
                 ImageGraphDigitizerView(image: graphImage) { points in
