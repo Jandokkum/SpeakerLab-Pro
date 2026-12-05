@@ -59,7 +59,7 @@ enum DriverCatalog {
         if d.qts < 0.08 || d.qts > 2.5 { warnings.append("Controleer Qts: waarde valt buiten het verwachte bereik.") }
         if d.re < 0.5 || d.re > 32 { warnings.append("Controleer Re: waarde valt buiten het verwachte bereik.") }
         if d.name == "Nieuwe luidspreker" {
-            let first = raw.split(whereSeparator: \\.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.first { $0.count > 3 && $0.count < 60 }
+            let first = raw.split(whereSeparator: { $0.isNewline }).map { $0.trimmingCharacters(in: .whitespaces) }.first { $0.count > 3 && $0.count < 60 }
             if let first { d.name = String(first) }
         }
         return (d, warnings)
