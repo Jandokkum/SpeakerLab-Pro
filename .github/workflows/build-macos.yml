@@ -57,10 +57,23 @@ jobs:
       - name: Launch app and capture visual QA screenshot
         run: |
           open -n "./SpeakerLab Pro.app"
-          sleep 8
+          osascript -e 'tell application id "nl.speakerlab.pro" to activate'
           mkdir -p visual-qa
+          WINDOW_COUNT=0
+          for attempt in $(seq 1 20); do
+            WINDOW_COUNT="$(osascript -e 'tell application "System Events" to tell process "SpeakerLabPro" to count windows' 2>/dev/null || echo 0)"
+            if [ "$WINDOW_COUNT" -gt 0 ] 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [ "$WINDOW_COUNT" -lt 1 ]; then
+            echo "Geen zichtbaar SpeakerLab Pro-venster aangetroffen; visuele QA mislukt."
+            pgrep -alf 'SpeakerLabPro|SpeakerLab Pro' || true
+            exit 1
+          fi
           screencapture -x visual-qa/SpeakerLabPro-main-window.png
           test -s visual-qa/SpeakerLabPro-main-window.png
+          sips -g pixelWidth -g pixelHeight visual-qa/SpeakerLabPro-main-window.png
+          echo "Zichtbaar venster bevestigd: $WINDOW_COUNT"
 
       - name: Upload visual QA screenshot
         uses: actions/upload-artifact@v4
