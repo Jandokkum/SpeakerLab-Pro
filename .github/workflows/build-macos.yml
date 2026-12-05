@@ -54,6 +54,22 @@ jobs:
       - name: Build native macOS app
         run: ./scripts/build-macos-app.sh
 
+      - name: Launch app and capture visual QA screenshot
+        run: |
+          open -n "./SpeakerLab Pro.app"
+          sleep 8
+          mkdir -p visual-qa
+          screencapture -x visual-qa/SpeakerLabPro-main-window.png
+          test -s visual-qa/SpeakerLabPro-main-window.png
+
+      - name: Upload visual QA screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpeakerLabPro-visual-qa
+          path: visual-qa/SpeakerLabPro-main-window.png
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Package and verify DMG
         env:
           SPEAKERLAB_VERSION: 1.3
