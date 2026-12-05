@@ -1,0 +1,30 @@
+AUTOMATISCHE MAC-BUILD — SPEAKERLAB PRO 1.3
+
+Doel
+De GitHub Actions-workflow bouwt op een Apple Silicon macOS-runner een echte
+SpeakerLab Pro.app, maakt daar een DMG van en controleert het DMG-bestand.
+
+Eenmalige inrichting
+1. Maak in GitHub een aparte repository aan met de naam SpeakerLabPro.
+2. Upload de volledige inhoud van deze projectmap naar de hoofdmap van die repo.
+   Neem ook de verborgen map .github mee; daarin staat de workflow.
+3. Open in GitHub het tabblad Actions en schakel Actions in als GitHub daarom vraagt.
+4. Kies 'Build SpeakerLab Pro for Apple Silicon' en klik 'Run workflow'.
+5. Na een geslaagde run staat onder Artifacts het bestand
+   SpeakerLabPro-1.3-macOS-arm64.dmg. Download en open dat op de Mac.
+
+Nieuwe builds
+Iedere push naar main start automatisch een build. Een tag die met v begint,
+maakt daarnaast een GitHub Release met het DMG-bestand. Bijvoorbeeld v1.3.1.
+
+Ondertekening en beveiliging
+De app krijgt op dit moment een ad-hoc handtekening. Er is geen Apple Developer
+ID-ondertekening of notarization ingesteld. macOS kan daarom bij de eerste start
+nog een beveiligingswaarschuwing tonen. Voor distributie zonder die waarschuwing
+is later een Apple Developer ID-certificaat en notarization nodig.
+
+Belangrijke controle
+De workflow controleert dat de runner arm64 is en voert eerst de engine-tests
+uit. Een groene workflow-run bewijst de compileer- en pakketstappen op de
+Apple Silicon macOS-runner; de gebruikersinterface moet daarna nog op een echte
+Mac visueel en functioneel worden getest.

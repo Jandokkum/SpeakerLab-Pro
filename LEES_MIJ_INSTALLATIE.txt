@@ -1,0 +1,24 @@
+SPEAKERLAB PRO 1.3 — INSTALLATIE OP MACOS
+
+1. Download SpeakerLabPro_1_3_Mac_Installatiepakket.zip.
+2. Pak het ZIP-bestand uit.
+3. Open de map SpeakerLabPro.
+4. Control-klik op Install.command en kies Open.
+5. Volg de aanwijzingen op het scherm.
+
+De installer bouwt SpeakerLab Pro op deze Mac en plaatst de app in /Applications.
+Als daarvoor geen schrijfrechten bestaan, gebruikt de installer ~/Applications.
+
+VEREISTEN
+- macOS 13 Ventura of nieuwer.
+- Swift en de macOS SDK via Xcode of Apple Command Line Tools.
+- Internet is alleen nodig om Apple-ontwikkelhulpmiddelen te installeren of
+  ontbrekende Swift-package afhankelijkheden op te halen; de app zelf is bedoeld
+  voor offline gebruik.
+
+LET OP
+Dit is een brongebaseerde installer, geen vooraf gebouwde .dmg. De app wordt op
+je eigen Mac gebouwd. De build is ad-hoc ondertekend en niet Developer ID
+ondertekend of door Apple genotariseerd. macOS kan daarom een waarschuwing tonen.
+Bij een update bewaart de installer de vorige app totdat de nieuwe versie
+succesvol is geplaatst.
