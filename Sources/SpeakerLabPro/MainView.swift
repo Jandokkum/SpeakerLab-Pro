@@ -77,7 +77,7 @@ struct MainView: View {
             Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(height: 1)
             HStack(spacing: 0) {
                 configurationPanel
-                    .frame(width: 500)
+                    .frame(width: 620)
                 Rectangle().fill(Color(red: 0.15, green: 0.22, blue: 0.34)).frame(width: 1)
                 resultsWorkspace
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,7 +93,7 @@ struct MainView: View {
         }
         .background(Color(red: 0.043, green: 0.067, blue: 0.11))
         .preferredColorScheme(.dark)
-        .frame(minWidth: 1320, minHeight: 760)
+        .frame(minWidth: 1450, minHeight: 760)
         .sheet(isPresented: $showGraphDigitizer) {
             if let graphImage {
                 ImageGraphDigitizerView(image: graphImage) { points in
@@ -389,7 +389,7 @@ struct MainView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped).padding()
+        .formStyle(.automatic).padding()
         .fileImporter(isPresented: $showDatasheetImporter, allowedContentTypes: [.pdf, .plainText, .commaSeparatedText], allowsMultipleSelection: false) { result in
             do {
                 guard let url = try result.get().first else { return }
@@ -462,7 +462,7 @@ struct MainView: View {
                 Text("Dit is een lineair klein-signaal lumped-parameter model. Poortafstraling wordt als volume-snelheid benaderd. Gemeenschappelijke luchtvolumes van meerdere drivers, poortcompressie, turbulentie, niet-lineaire verliezen, baffle-diffractie en directiviteit zijn nog niet gemodelleerd.")
                     .foregroundStyle(.secondary)
             }
-        }.formStyle(.grouped).padding()
+        }.formStyle(.automatic).padding()
     }
 
     private var crossoverTab: some View {
@@ -488,7 +488,7 @@ struct MainView: View {
                     resultRow("Ingangsimpedantie", "\(crossoverSimulation.impedance.count) punten")
                 }
             }
-        }.formStyle(.grouped).padding()
+        }.formStyle(.automatic).padding()
     }
 
     private var branchesTab: some View {
@@ -581,7 +581,7 @@ struct MainView: View {
                 }
             }
         }
-        .formStyle(.grouped)
+        .formStyle(.automatic)
         .padding()
     }
 
